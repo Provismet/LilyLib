@@ -7,9 +7,9 @@
 package com.provismet.lilylib.container;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
 
@@ -33,8 +33,11 @@ public abstract class AbstractRegisteredContainer<T> extends AbstractContainer<T
      * NOTE: This method should only be used if the alternatives are unavailable.
      * This method relies on builtin/bootstrapped registries and is likely to fail if used in gameplay.
      *
-     * @return An optional RegistryEntry of this container.
+     * @return An optional Holder of this container.
+     * 
+     * @deprecated This method will be removed in version 5.0.0
      */
+    @Deprecated
     public Optional<? extends Holder<T>> getEntry () {
         return VanillaRegistries.createWorldLookup()
             .lookup(this.registryKey)
@@ -42,25 +45,12 @@ public abstract class AbstractRegisteredContainer<T> extends AbstractContainer<T
     }
 
     /**
-     * Uses a registry manager to obtain an entry for this container.
-     *
-     * @see net.minecraft.world.level.LevelReader
-     *
-     * @param manager A registry manager, typically obtained from a World.
-     * @return An optional RegistryEntry of this container.
-     */
-    public Optional<? extends Holder<T>> getEntry (RegistryAccess manager) {
-        return manager.lookup(this.registryKey)
-            .flatMap(lookup -> lookup.get(this.key));
-    }
-
-    /**
      * Uses a registry lookup to obtain an entry for this container.
      *
      * @param provider A lookup, typically obtained from the data generator.
-     * @return An optional RegistryEntry of this container.
+     * @return An optional Holder of this container.
      */
-    public Optional<? extends Holder<T>> getEntry (HolderLookup.Provider provider) {
+    public Optional<? extends Holder<T>> getEntry (HolderGetter.Provider provider) {
         return provider.lookup(this.registryKey)
             .flatMap(lookup -> lookup.get(this.key));
     }
@@ -68,11 +58,11 @@ public abstract class AbstractRegisteredContainer<T> extends AbstractContainer<T
     /**
      * Uses a pre-existing registry lookup to obtain the entry for this container.
      *
-     * @param registryLookup A RegistryLookup, typically obtained from event hooks or data generators.
-     * @return An optional RegistryEntry of this container.
+     * @param holderGetter A HolderGetter, typically obtained from event hooks or data generators.
+     * @return An optional Holder of this container.
      */
-    public Optional<? extends Holder<T>> getEntry (HolderLookup.RegistryLookup<T> registryLookup) {
-        return registryLookup.get(this.key);
+    public Optional<? extends Holder<T>> getEntry (HolderGetter<T> holderGetter) {
+        return holderGetter.get(this.key);
     }
 
     /**
@@ -81,41 +71,32 @@ public abstract class AbstractRegisteredContainer<T> extends AbstractContainer<T
      * @implNote This method should only be used if the alternatives are unavailable.
      * This method relies on builtin/bootstrapped registries and is likely to fail if used in gameplay.
      *
-     * @return An RegistryEntry of this container.
+     * @return A Holder of this container.
+     * 
+     * @deprecated This method will be removed in version 5.0.0
      */
+    @Deprecated
     public Holder<T> getEntryOrThrow () {
         return this.getEntry().orElseThrow();
     }
 
     /**
-     * Uses a registry manager to obtain an entry for this container.
-     *
-     * @see net.minecraft.world.level.LevelReader
-     *
-     * @param manager A registry manager, typically obtained from a World.
-     * @return An RegistryEntry of this container.
-     */
-    public Holder<T> getEntryOrThrow (RegistryAccess manager) {
-        return this.getEntry(manager).orElseThrow();
-    }
-
-    /**
      * Uses a registry lookup to obtain an entry for this container.
      *
-     * @param provider A lookup, typically obtained from the data generator.
-     * @return An RegistryEntry of this container.
+     * @param provider A lookup, typically obtained from a data generator or the world.
+     * @return A Holder of this container.
      */
-    public Holder<T> getEntryOrThrow (HolderLookup.Provider provider) {
+    public Holder<T> getEntryOrThrow (HolderGetter.Provider provider) {
         return this.getEntry(provider).orElseThrow();
     }
 
     /**
      * Uses a pre-existing registry lookup to obtain the entry for this container.
      *
-     * @param registryLookup A RegistryLookup, typically obtained from event hooks or data generators.
-     * @return An optional RegistryEntry of this container.
+     * @param holderGetter A HolderGetter, typically obtained from event hooks or data generators.
+     * @return A Holder of this container.
      */
-    public Holder<T> getEntryOrThrow (HolderLookup.RegistryLookup<T> registryLookup) {
-        return this.getEntry(registryLookup).orElseThrow();
+    public Holder<T> getEntryOrThrow (HolderGetter<T> holderGetter) {
+        return this.getEntry(holderGetter).orElseThrow();
     }
 }
